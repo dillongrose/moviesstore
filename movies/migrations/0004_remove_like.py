@@ -1,0 +1,17 @@
+# Generated manually to remove Like model
+
+from django.db import migrations
+
+
+class Migration(migrations.Migration):
+
+    dependencies = [
+        ('movies', '0003_like'),
+    ]
+
+    operations = [
+        migrations.DeleteModel(
+            name='Like',
+        ),
+    ]
+
