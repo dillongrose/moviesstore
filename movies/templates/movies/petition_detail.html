@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+{% load petition_filters %}
+{% csrf_token %}
+<div class="p-3">
+  <div class="container">
+    <div class="row mt-3">
+      <div class="col-md-8 mx-auto mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2><i class="fas fa-film me-2"></i>{{ template_data.petition.movie_title }}</h2>
+          <a href="{% url 'movies.petitions' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Petitions
+          </a>
+        </div>
+        
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="row mb-4">
+              <div class="col-md-8">
+                <h5 class="card-title">Petition Details</h5>
+                <p class="card-text">{{ template_data.petition.description }}</p>
+              </div>
+              <div class="col-md-4 text-end">
+                <div class="mb-2">
+                  <span class="badge bg-info fs-6">
+                    <i class="fas fa-eye me-1"></i>{{ template_data.petition.views }} views
+                  </span>
+                </div>
+                <div class="mb-2">
+                  <span class="badge bg-success fs-6">
+                    <i class="fas fa-thumbs-up me-1"></i>{{ template_data.petition.get_vote_count }} votes
+                  </span>
+                </div>
+                {% if user.is_authenticated %}
+                <button class="btn btn-lg vote-btn {% if template_data.petition|is_voted_by_user:user %}btn-success{% else %}btn-outline-success{% endif %}" 
+                        data-petition-id="{{ template_data.petition.id }}" 
+                        data-voted="{% if template_data.petition|is_voted_by_user:user %}true{% else %}false{% endif %}">
+                  <i class="fas fa-thumbs-up me-2"></i>
+                  <span class="vote-count">{{ template_data.petition.get_vote_count }}</span>
+                </button>
+                {% else %}
+                <a href="{% url 'accounts.login' %}" class="btn btn-outline-secondary btn-lg">
+                  <i class="fas fa-sign-in-alt me-2"></i>Login to Vote
+                </a>
+                {% endif %}
+              </div>
+            </div>
+            
+            <hr>
+            
+            <div class="row">
+              <div class="col-md-6">
+                <h6><i class="fas fa-user me-2"></i>Created by</h6>
+                <p class="text-muted">{{ template_data.petition.created_by.username }}</p>
+              </div>
+              <div class="col-md-6">
+                <h6><i class="fas fa-calendar me-2"></i>Created on</h6>
+                <p class="text-muted">{{ template_data.petition.created_at|date:"F d, Y \a\t g:i A" }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <div class="alert alert-info">
+            <h6><i class="fas fa-info-circle me-2"></i>How it works</h6>
+            <p class="mb-0">
+              This petition requests that "{{ template_data.petition.movie_title }}" be added to our movie catalog. 
+              Vote to show admin that you want this movie added! The more votes a petition gets, the more likely it is to be considered.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const voteButtons = document.querySelectorAll('.vote-btn');
+    
+    voteButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const petitionId = this.dataset.petitionId;
+            const isVoted = this.dataset.voted === 'true';
+            const voteCountSpan = this.querySelector('.vote-count');
+            
+            // Disable button during request
+            this.disabled = true;
+            
+            fetch(`/movies/petitions/${petitionId}/vote/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Update button appearance
+                if (data.voted) {
+                    this.classList.remove('btn-outline-success');
+                    this.classList.add('btn-success');
+                    this.dataset.voted = 'true';
+                } else {
+                    this.classList.remove('btn-success');
+                    this.classList.add('btn-outline-success');
+                    this.dataset.voted = 'false';
+                }
+                
+                // Update vote count
+                voteCountSpan.textContent = data.vote_count;
+                
+                // Update badge
+                const badge = document.querySelector('.badge.bg-success');
+                if (badge) {
+                    badge.innerHTML = `<i class="fas fa-thumbs-up me-1"></i>${data.vote_count} votes`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Something went wrong. Please try again.');
+            })
+            .finally(() => {
+                // Re-enable button
+                this.disabled = false;
+            });
+        });
+    });
+});
+</script>
+{% endblock content %}

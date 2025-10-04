@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+<div class="p-3">
+  <div class="container">
+    <div class="row mt-3">
+      <div class="col-md-8 mx-auto mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <h2><i class="fas fa-plus me-2"></i>Create Movie Petition</h2>
+          <a href="{% url 'movies.petitions' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Petitions
+          </a>
+        </div>
+        
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <form method="POST" action="{% url 'movies.create_petition' %}">
+              {% csrf_token %}
+              
+              <div class="mb-4">
+                <label for="movie_title" class="form-label">
+                  <i class="fas fa-film me-2"></i>Movie Title
+                </label>
+                <input type="text" 
+                       class="form-control" 
+                       id="movie_title" 
+                       name="movie_title" 
+                       placeholder="Enter the title of the movie you want to request"
+                       required>
+                <div class="form-text">Be specific about the movie title (e.g., "The Dark Knight", "Inception")</div>
+              </div>
+              
+              <div class="mb-4">
+                <label for="description" class="form-label">
+                  <i class="fas fa-align-left me-2"></i>Description
+                </label>
+                <textarea class="form-control" 
+                          id="description" 
+                          name="description" 
+                          rows="6" 
+                          placeholder="Explain why you think this movie should be added to our catalog. Include details about the movie, why it's popular, or any other reasons..."
+                          required></textarea>
+                <div class="form-text">Provide a compelling description to encourage other users to vote for your petition</div>
+              </div>
+              
+              <div class="alert alert-info">
+                <h6><i class="fas fa-lightbulb me-2"></i>Tips for a successful petition:</h6>
+                <ul class="mb-0">
+                  <li>Use the exact movie title as it appears officially</li>
+                  <li>Explain why this movie would be popular with our users</li>
+                  <li>Include information about the movie's genre, release year, or notable actors</li>
+                  <li>Be respectful and constructive in your description</li>
+                </ul>
+              </div>
+              
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-paper-plane me-2"></i>Create Petition
+                </button>
+                <a href="{% url 'movies.petitions' %}" class="btn btn-outline-secondary">
+                  <i class="fas fa-times me-2"></i>Cancel
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+        <div class="mt-4">
+          <div class="card bg-light">
+            <div class="card-body">
+              <h6><i class="fas fa-question-circle me-2"></i>How petitions work</h6>
+              <p class="mb-0">
+                Once you create a petition, other users can vote on it. The more votes a petition receives, 
+                the more likely our admin will consider adding that movie to the catalog. Share your petition 
+                with friends to get more votes!
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
